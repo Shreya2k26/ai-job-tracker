@@ -1,1 +1,211 @@
-<!doctype html><html><head><meta charset='utf-8'><title>AI Job Tracker</title><style>body{font-family:system-ui;margin:2rem}button{padding:.5rem 1rem}</style></head><body><h1>AI Job Tracker</h1><p>Track internship applications and get a simple skill-match score.</p><div id='app'></div><script src='app.js'></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Job Tracker — Shreya Yadav</title>
+<meta name="description" content="Track internship applications and check your skill-match score against any job description. Built by Shreya Yadav.">
+<style>
+:root{--bg:#0b1020;--card:#141b33;--card2:#1a2342;--text:#eef1ff;--muted:#a7b0d4;--accent:#7c6cff;--accent2:#00d4a6;--border:#27315c;--radius:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#2a2a72 0,transparent 60%),radial-gradient(700px 400px at -10% 20%,#073b33 0,transparent 55%),var(--bg);color:var(--text);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+a{color:var(--accent2);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:10;background:rgba(11,16,32,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.15rem}
+.logo span{color:var(--accent2)}
+.nav nav{display:flex;gap:18px;flex-wrap:wrap}
+.nav nav a{color:var(--muted);font-size:.98rem;padding:6px 2px}
+.hero{padding:56px 0 34px;text-align:center}
+.badge{display:inline-block;padding:7px 16px;border:1px solid var(--border);border-radius:999px;color:var(--accent2);font-size:.9rem;font-weight:600;background:rgba(0,212,166,.08)}
+h1{font-size:clamp(2.1rem,7vw,3.6rem);line-height:1.12;margin:18px 0 14px;font-weight:850}
+h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:clamp(1.05rem,3.5vw,1.25rem);max-width:680px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:34px 0 8px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 14px;text-align:center}
+.stat b{display:block;font-size:1.9rem;color:var(--accent2)}
+.stat span{color:var(--muted);font-size:.95rem}
+section{padding:34px 0}
+h2{font-size:clamp(1.5rem,5vw,2rem);margin-bottom:8px}
+.sub{color:var(--muted);margin-bottom:22px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+label{display:block;font-weight:650;margin:14px 0 8px}
+textarea,input,select{width:100%;background:#0d1430;border:1px solid var(--border);border-radius:12px;color:var(--text);padding:14px 16px;font-size:1rem;font-family:inherit}
+textarea{min-height:130px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.chip{border:1px solid var(--border);background:#0d1430;color:var(--muted);border-radius:999px;padding:10px 18px;font-size:.98rem;cursor:pointer;min-height:44px;font-family:inherit}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn{display:inline-block;background:linear-gradient(90deg,var(--accent),#5a8cff);color:#fff;border:0;border-radius:12px;padding:15px 28px;font-size:1.05rem;font-weight:750;cursor:pointer;min-height:52px;font-family:inherit;width:100%}
+.scorebox{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:20px}
+.ring{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;font-weight:850;background:conic-gradient(var(--accent2) 0deg,#232c52 0deg);flex:none}
+.ring i{width:92px;height:92px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal}
+.bar{height:14px;background:#232c52;border-radius:999px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;transition:width .6s ease}
+.pill{display:inline-block;padding:5px 13px;border-radius:999px;font-size:.88rem;font-weight:650;margin:3px 4px 3px 0}
+.pill.ok{background:rgba(0,212,166,.15);color:var(--accent2)}
+.pill.miss{background:rgba(255,120,120,.14);color:#ff9d9d}
+.job h3{font-size:1.2rem;margin-bottom:4px}
+.job .meta{color:var(--muted);font-size:.96rem;margin-bottom:12px}
+.match{font-weight:800;color:var(--accent2);font-size:1.05rem}
+table{width:100%;border-collapse:collapse;font-size:1rem}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-size:.9rem;text-transform:uppercase;letter-spacing:.5px}
+.status{padding:4px 12px;border-radius:999px;font-size:.86rem;font-weight:700;white-space:nowrap}
+.s-applied{background:rgba(124,108,255,.2);color:#bdb2ff}.s-interview{background:rgba(0,212,166,.16);color:var(--accent2)}.s-rejected{background:rgba(255,120,120,.15);color:#ff9d9d}.s-offer{background:rgba(255,200,60,.18);color:#ffd166}
+.del{background:none;border:0;color:#ff9d9d;font-size:1.25rem;cursor:pointer;padding:6px 10px;min-height:44px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:end}
+.empty{color:var(--muted);text-align:center;padding:26px 10px}
+footer{border-top:1px solid var(--border);padding:34px 0 44px;color:var(--muted);text-align:center}
+footer .links{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+@media(max-width:560px){.hero{padding:40px 0 24px}.card{padding:20px 16px}th:nth-child(3),td:nth-child(3){display:none}.scorebox{justify-content:center;text-align:center}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="logo">AI Job <span>Tracker</span></div>
+  <nav><a href="#match">Skill Match</a><a href="#jobs">Sample Jobs</a><a href="#tracker">My Applications</a></nav>
+</div></header>
+<div class="wrap">
+  <div class="hero">
+    <span class="badge">Internship Application Tracker</span>
+    <h1>Track applications.<br><span class="grad">Match your skills.</span></h1>
+    <p>Paste any job description and instantly see how well your skills match — then track every application in one place.</p>
+    <div class="stats">
+      <div class="stat"><b id="stApps">0</b><span>Applications tracked</span></div>
+      <div class="stat"><b id="stInterviews">0</b><span>Interviews</span></div>
+      <div class="stat"><b id="stSkills">0</b><span>Your skills selected</span></div>
+    </div>
+  </div>
+  <section id="match">
+    <h2>Skill-Match Score</h2>
+    <p class="sub">1) Tap your skills &nbsp;·&nbsp; 2) Paste a job description &nbsp;·&nbsp; 3) Get your score</p>
+    <div class="card">
+      <label>Your skills</label>
+      <div class="chips" id="chips"></div>
+      <label for="jd">Job description</label>
+      <textarea id="jd" placeholder="Paste the job description here… e.g. We need a React and Node.js intern who knows MongoDB, REST APIs and Git."></textarea>
+      <div style="height:16px"></div>
+      <button class="btn" id="scoreBtn">Check My Match Score</button>
+      <div class="scorebox" id="result" hidden>
+        <div class="ring" id="ring"><i id="ringNum">0%</i></div>
+        <div style="flex:1;min-width:230px">
+          <strong id="verdict" style="font-size:1.15rem"></strong>
+          <div class="bar"><i id="barFill"></i></div>
+          <div id="matched" style="margin-top:14px"></div>
+          <div id="missing" style="margin-top:6px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="jobs">
+    <h2>Sample Internship Roles</h2>
+    <p class="sub">Match % updates live from the skills you selected above.</p>
+    <div class="grid" id="jobGrid"></div>
+  </section>
+  <section id="tracker">
+    <h2>My Applications</h2>
+    <p class="sub">Saved in your browser (localStorage) — your data never leaves this device.</p>
+    <div class="card">
+      <div class="formgrid">
+        <div><label for="fCompany">Company</label><input id="fCompany" placeholder="e.g. Codeatrix"></div>
+        <div><label for="fRole">Role</label><input id="fRole" placeholder="e.g. Web Dev Intern"></div>
+        <div><label for="fStatus">Status</label>
+          <select id="fStatus"><option>Applied</option><option>Interview</option><option>Offer</option><option>Rejected</option></select></div>
+        <button class="btn" id="addBtn">+ Add</button>
+      </div>
+      <div style="overflow-x:auto;margin-top:18px">
+      <table><thead><tr><th>Company</th><th>Role</th><th>Date</th><th>Status</th><th></th></tr></thead>
+      <tbody id="tbody"></tbody></table>
+      </div>
+      <div class="empty" id="emptyMsg">No applications yet — add your first one above.</div>
+    </div>
+  </section>
+</div>
+<footer><div class="wrap">
+  Built by <strong style="color:var(--text)">Shreya Yadav</strong> — B.Tech CSE, Graphic Era University, Dehradun (Class of 2030)
+  <div class="links">
+    <a href="https://github.com/Shreya2k26/ai-job-tracker">GitHub Repo</a>
+    <a href="https://shreya2k26.github.io/developer-portfolio/">Portfolio</a>
+    <a href="https://www.linkedin.com/in/shreya-yadav-1b396a410/">LinkedIn</a>
+  </div>
+</div></footer>
+<script>
+var ALL_SKILLS=["JavaScript","TypeScript","Python","React","Node.js","Express","MongoDB","HTML","CSS","Tailwind","Next.js","SQL","Git","REST APIs","LangChain","RAG","Java","C++","Firebase","Docker"];
+var mine=new Set(["JavaScript","React","Node.js","MongoDB","HTML","CSS","Git"]);
+var chipsEl=document.getElementById("chips");
+ALL_SKILLS.forEach(function(s){
+  var b=document.createElement("button");b.className="chip"+(mine.has(s)?" on":"");b.textContent=s;
+  b.onclick=function(){mine.has(s)?mine.delete(s):mine.add(s);b.classList.toggle("on");refresh();};
+  chipsEl.appendChild(b);
+});
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9+#]/g,"");}
+function analyse(text){
+  var t=" "+text.toLowerCase()+" ";
+  var needed=ALL_SKILLS.filter(function(s){var k=s.toLowerCase();return t.indexOf(k)>-1||t.indexOf(norm(s))>-1;});
+  var have=needed.filter(function(s){return mine.has(s);});
+  var miss=needed.filter(function(s){return !mine.has(s);});
+  return {needed:needed,have:have,miss:miss,pct:needed.length?Math.round(have.length/needed.length*100):0};
+}
+document.getElementById("scoreBtn").onclick=function(){
+  var jd=document.getElementById("jd").value.trim();
+  if(!jd){alert("Pehle job description paste karo.");return;}
+  var r=analyse(jd),res=document.getElementById("result");res.hidden=false;
+  document.getElementById("ringNum").textContent=r.pct+"%";
+  document.getElementById("ring").style.background="conic-gradient(var(--accent2) "+(r.pct*3.6)+"deg,#232c52 0deg)";
+  document.getElementById("barFill").style.width=r.pct+"%";
+  document.getElementById("verdict").textContent=
+    !r.needed.length?"No known skills found in this text — try a fuller JD.":
+    r.pct>=75?"Strong match — apply with confidence!":
+    r.pct>=50?"Good match — worth applying.":
+    r.pct>=25?"Partial match — learn the missing skills first.":
+    "Low match for now — build these skills, then apply.";
+  document.getElementById("matched").innerHTML=r.have.length?"<div style='color:var(--muted);margin-bottom:4px'>You have:</div>"+r.have.map(function(s){return "<span class='pill ok'>"+s+"</span>";}).join(""):"";
+  document.getElementById("missing").innerHTML=r.miss.length?"<div style='color:var(--muted);margin-bottom:4px'>Missing:</div>"+r.miss.map(function(s){return "<span class='pill miss'>"+s+"</span>";}).join(""):"";
+  res.scrollIntoView({behavior:"smooth",block:"center"});
+};
+var JOBS=[
+ {role:"Full-Stack MERN Intern",co:"Startup · Remote",skills:["React","Node.js","Express","MongoDB","JavaScript","REST APIs","Git","HTML","CSS"]},
+ {role:"Frontend Developer Intern",co:"Product Company · Remote",skills:["React","TypeScript","Tailwind","HTML","CSS","JavaScript","Git","Next.js"]},
+ {role:"AI / LLM Intern",co:"AI Startup · Remote",skills:["Python","LangChain","RAG","JavaScript","REST APIs","Git"]},
+ {role:"Backend Developer Intern",co:"SaaS Company · Remote",skills:["Node.js","Express","SQL","MongoDB","Docker","REST APIs","TypeScript"]}
+];
+function renderJobs(){
+  document.getElementById("jobGrid").innerHTML=JOBS.map(function(j){
+    var have=j.skills.filter(function(s){return mine.has(s);}).length;
+    var pct=Math.round(have/j.skills.length*100);
+    return "<div class='card job'><h3>"+j.role+"</h3><div class='meta'>"+j.co+"</div>"+
+      "<div>"+j.skills.map(function(s){return "<span class='pill "+(mine.has(s)?"ok":"miss")+"'>"+s+"</span>";}).join("")+"</div>"+
+      "<p class='match' style='margin-top:12px'>"+pct+"% match with your skills</p></div>";
+  }).join("");
+}
+var apps=[];
+try{apps=JSON.parse(localStorage.getItem("ajt-apps")||"[]");}catch(e){apps=[];}
+function saveApps(){try{localStorage.setItem("ajt-apps",JSON.stringify(apps));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function renderApps(){
+  document.getElementById("tbody").innerHTML=apps.map(function(a,i){
+    return "<tr><td><strong>"+esc(a.company)+"</strong></td><td>"+esc(a.role)+"</td><td>"+esc(a.date)+"</td>"+
+      "<td><span class='status s-"+a.status.toLowerCase()+"'>"+esc(a.status)+"</span></td>"+
+      "<td><button class='del' aria-label='Delete' onclick='delApp("+i+")'>×</button></td></tr>";
+  }).join("");
+  document.getElementById("emptyMsg").style.display=apps.length?"none":"block";
+  document.getElementById("stApps").textContent=apps.length;
+  document.getElementById("stInterviews").textContent=apps.filter(function(a){return a.status==="Interview"||a.status==="Offer";}).length;
+}
+window.delApp=function(i){apps.splice(i,1);saveApps();renderApps();};
+document.getElementById("addBtn").onclick=function(){
+  var c=document.getElementById("fCompany").value.trim(),r=document.getElementById("fRole").value.trim();
+  if(!c||!r){alert("Company aur role dono bharo.");return;}
+  apps.unshift({company:c,role:r,status:document.getElementById("fStatus").value,date:new Date().toLocaleDateString("en-IN")});
+  document.getElementById("fCompany").value="";document.getElementById("fRole").value="";
+  saveApps();renderApps();
+};
+function refresh(){document.getElementById("stSkills").textContent=mine.size;renderJobs();}
+refresh();renderApps();
+</script>
+</body>
+</html>
